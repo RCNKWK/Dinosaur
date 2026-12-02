@@ -1,7 +1,7 @@
 export function setupInput(canvas: HTMLCanvasElement, onJump: () => void): () => void {
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-      if (document.activeElement?.tagName !== 'INPUT') {
+      if (!e.repeat && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement?.tagName ?? '')) {
         e.preventDefault();
         onJump();
       }

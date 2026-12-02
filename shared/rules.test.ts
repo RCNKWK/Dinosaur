@@ -125,4 +125,13 @@ test('computeRanking orders highest score as rank 1', () => {
   assert.equal(ranking[1]!.rank, 2);
 });
 
+
+test('fastest obstacle spacing leaves time to land and jump again', () => {
+  const state = createInitialGameState([1]);
+  state.elapsed = 100;
+  state.nextSpawnIn = 0;
+  const next = stepGame(state, new Set(), DT, () => 0).state;
+  assert.ok(next.nextSpawnIn / next.speed >= 0.95, 'minimum gap must allow a full jump and reaction time');
+});
+
 console.log('All shared rules tests passed!');

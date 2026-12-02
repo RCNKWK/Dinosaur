@@ -4,14 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
+    "dev": "vite --host --port 5173 --strictPort",
     "dev:server": "tsx watch server/index.ts --port 2567 --dev",
     "dev:client": "vite --port 5173 --strictPort",
     "build": "vite build",
-    "start": "tsx server/index.ts",
+    "start": "vite preview --host --port ${PORT:-4173}",
     "typecheck": "tsc --noEmit",
-    "test": "tsx shared/rules.test.ts",
-    "bots": "tsx scripts/bots.ts"
+    "test": "tsx shared/rules.test.ts && tsx shared/solo.test.ts",
+    "bots": "tsx scripts/bots.ts",
+    "dev:multiplayer": "concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
+    "start:multiplayer": "tsx server/index.ts"
   },
   "dependencies": {
     "three": "^0.169.0",

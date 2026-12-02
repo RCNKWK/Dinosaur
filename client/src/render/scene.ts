@@ -36,8 +36,7 @@ export class DinoScene {
     this.scene.fog = new THREE.Fog(0x9be2ff, 35, 85);
 
     this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 150);
-    this.camera.position.set(6.5, 4.8, -8.5);
-    this.camera.lookAt(0, 1.0, 8);
+    this.frameCamera();
 
     this.buildLights();
     this.buildEnvironment();
@@ -45,11 +44,39 @@ export class DinoScene {
     window.addEventListener('resize', this.onResize);
   }
 
+  private disposeGroup(group: THREE.Group): void {
+    const materials = new Set<THREE.Material>();
+    group.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const list = Array.isArray(object.material) ? object.material : [object.material];
+        list.forEach((material) => materials.add(material));
+      }
+    });
+    materials.forEach((material) => material.dispose());
+    this.scene.remove(group);
+  }
+
+  setPlaying(playing: boolean): void {
+    this.isPlaying = playing;
+  }
+
   private onResize = (): void => {
     this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.frameCamera();
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   };
+
+  private frameCamera(): void {
+    if (this.camera.aspect < 0.85) {
+      this.camera.position.set(2, 6, -12);
+      this.camera.lookAt(0, 1, 4);
+    } else {
+      this.camera.position.set(6.5, 4.8, -8.5);
+      this.camera.lookAt(0, 1, 8);
+    }
+  }
 
   private buildLights(): void {
     const hemi = new THREE.HemisphereLight(0xffffff, 0xfde68a, 0.85);
@@ -245,7 +272,7 @@ export class DinoScene {
     const activeIds = new Set(players.map((p) => p.id));
     for (const [id, mesh] of this.dinos.entries()) {
       if (!activeIds.has(id)) {
-        this.scene.remove(mesh.group);
+        this.disposeGroup(mesh.group);
         this.dinos.delete(id);
       }
     }
@@ -263,7 +290,7 @@ export class DinoScene {
     });
   }
 
-  applySnapshot(snap: GameSnapshot, playerCount: number): void {
+  applySnapshot(snap: GameSnapshot, playerCount: number, immediate = false): void {
     this.isPlaying = true;
     this.currentSpeed = snap.speed;
 
@@ -271,6 +298,7 @@ export class DinoScene {
       const mesh = this.dinos.get(d.id);
       if (mesh) {
         mesh.targetY = d.y;
+        if (immediate) mesh.currentY = d.y;
         mesh.alive = d.alive;
       }
     }
@@ -289,7 +317,7 @@ export class DinoScene {
 
     for (const [id, mesh] of this.obstacles.entries()) {
       if (!seenObs.has(id)) {
-        this.scene.remove(mesh);
+        this.disposeGroup(mesh);
         this.obstacles.delete(id);
       }
     }
@@ -299,7 +327,7 @@ export class DinoScene {
     this.isPlaying = false;
     this.currentSpeed = 11;
     for (const mesh of this.obstacles.values()) {
-      this.scene.remove(mesh);
+      this.disposeGroup(mesh);
     }
     this.obstacles.clear();
     for (const dino of this.dinos.values()) {

@@ -2,123 +2,66 @@
 <html lang="th">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Dino Jump 3D</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6d58e" />
+    <title>Dino Jump 3D · Single Player</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <canvas id="game-canvas"></canvas>
-
+    <canvas id="game-canvas" aria-label="สนามวิ่งไดโนเสาร์สามมิติ"></canvas>
     <div id="ui-root">
-      <!-- Loading / Connecting -->
-      <div id="screen-loading" class="overlay hidden">
-        <div class="card">
-          <h1>🦖 Dino Jump 3D</h1>
-          <p id="loading-text">กำลังเชื่อมต่อเซิร์ฟเวอร์...</p>
-        </div>
-      </div>
-
-      <!-- Main Menu -->
-      <div id="screen-menu" class="overlay">
+      <main id="screen-menu" class="overlay">
         <div class="card menu-card">
-          <div class="logo">🦖</div>
-          <h1>Dino Jump 3D</h1>
-          <p class="subtitle">กระโดดหลบกระบองเพชร แข่งกันรอดให้นานที่สุด!</p>
-
-          <div class="field">
-            <label for="input-name">ชื่อผู้เล่น</label>
-            <input id="input-name" type="text" maxlength="14" placeholder="Guest..." autocomplete="off" />
-          </div>
-
-          <div class="field">
-            <label>เลือกสีไดโนเสาร์</label>
-            <div id="avatar-picker" class="avatar-picker"></div>
-          </div>
-
-          <div class="btn-group">
-            <button id="btn-quick" class="btn btn-primary">⚡ Quick Play (เล่นทันที)</button>
-            <button id="btn-create" class="btn btn-secondary">🏠 Create Room (สร้างห้อง)</button>
-          </div>
-
-          <div class="join-row">
-            <input id="input-code" type="text" maxlength="4" placeholder="โค้ด 4 ตัว" autocomplete="off" />
-            <button id="btn-join-code" class="btn btn-outline">เข้าร่วม</button>
-          </div>
-
-          <p id="menu-error" class="error-text hidden"></p>
+          <span class="badge">SINGLE PLAYER · 3D RUNNER</span>
+          <div class="logo" aria-hidden="true">🦖</div>
+          <h1>Dino Jump<span>วิ่งให้ไกล ไปให้สุด</span></h1>
+          <p class="subtitle">กระโดดหลบกระบองเพชรและก้อนหิน<br />ยิ่งวิ่งไกล เกมยิ่งเร็ว!</p>
+          <div class="best-line">สถิติสูงสุด <b data-best>0</b> คะแนน</div>
+          <p class="picker-label">เลือกสีไดโนเสาร์ของคุณ</p>
+          <div id="avatar-picker" class="avatar-picker" role="group" aria-label="เลือกสีไดโนเสาร์"></div>
+          <button id="btn-solo" class="btn btn-primary full">เริ่มวิ่ง →</button>
+          <p class="instructions">Space / ↑ / W หรือแตะหน้าจอเพื่อกระโดด<br />P / Esc เพื่อพักเกม</p>
+          <p class="offline-note">เล่นคนเดียวได้ทันที ไม่ต้องเข้าสู่ระบบ</p>
         </div>
-      </div>
-
-      <!-- Lobby Room -->
-      <div id="screen-lobby" class="overlay hidden">
-        <div class="card lobby-card">
-          <div class="lobby-header">
-            <div>
-              <span class="badge">ห้องรอ</span>
-              <h2 id="lobby-code">CODE</h2>
-            </div>
-            <button id="btn-copy-link" class="btn btn-small btn-outline">🔗 คัดลอกลิงก์</button>
-          </div>
-
-          <div id="lobby-countdown" class="countdown hidden"></div>
-          <div id="lobby-seats" class="seats-list"></div>
-
-          <div class="lobby-actions">
-            <button id="btn-ready" class="btn btn-primary">✅ พร้อม</button>
-            <button id="btn-start" class="btn btn-success hidden">🚀 เริ่มเกม</button>
-          </div>
-
-          <div id="host-controls" class="host-controls hidden">
-            <button id="btn-add-bot" class="btn btn-small btn-outline">🤖 + บอท</button>
-            <button id="btn-rem-bot" class="btn btn-small btn-outline">🤖 - บอท</button>
-            <button id="btn-toggle-public" class="btn btn-small btn-outline">🌐 สาธารณะ</button>
-          </div>
-
-          <button id="btn-leave-lobby" class="btn btn-text">← ออกจากห้อง</button>
-          <p id="lobby-error" class="error-text hidden"></p>
-        </div>
-      </div>
-
-      <!-- In-Game HUD -->
+      </main>
       <div id="screen-hud" class="hud hidden">
         <div class="hud-top">
-          <div class="hud-stat">
-            <span class="hud-label">SCORE</span>
-            <span id="hud-score" class="hud-val">0</span>
+          <div class="hud-stat"><span class="hud-label">คะแนน</span><strong id="hud-score">0</strong></div>
+          <div class="hud-stat"><span class="hud-label">สูงสุด</span><strong id="hud-best">0</strong></div>
+          <div class="hud-stat"><span class="hud-label">ความเร็ว</span><strong id="hud-speed">1.0×</strong></div>
+          <div class="hud-actions">
+            <button id="btn-pause" class="btn btn-small btn-outline" aria-label="พักเกม">Ⅱ พัก</button>
+            <button id="btn-leave-game" class="btn btn-small btn-outline">ออก</button>
           </div>
-          <div class="hud-stat">
-            <span class="hud-label">SPEED</span>
-            <span id="hud-speed" class="hud-val">1.0x</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">PING</span>
-            <span id="hud-ping" class="hud-val">-- ms</span>
-          </div>
-          <button id="btn-leave-game" class="btn btn-small btn-danger">ออก</button>
         </div>
-
-        <div id="hud-players" class="hud-players"></div>
-        <div id="hud-toast" class="hud-toast hidden"></div>
-
         <div class="hud-bottom">
-          <div id="emote-bar" class="emote-bar"></div>
-          <div class="jump-hint">กด <b>Space</b> / <b>↑</b> หรือ <b>แตะหน้าจอ</b> เพื่อกระโดด</div>
+          <p class="jump-hint">Space / ↑ / W · แตะเพื่อกระโดด</p>
+          <button id="btn-jump" class="btn jump-button">↑<span>กระโดด</span></button>
         </div>
       </div>
-
-      <!-- End Result -->
-      <div id="screen-result" class="overlay hidden">
-        <div class="card result-card">
-          <h2>🏆 สรุปผลการแข่งขัน</h2>
-          <div id="result-list" class="result-list"></div>
+      <section id="screen-pause" class="overlay hidden" aria-label="พักเกม">
+        <div class="card">
+          <span class="badge">TAKE A BREATH</span><h2>พักก่อน 🦖</h2>
+          <p class="subtitle">พร้อมแล้วค่อยวิ่งต่อ</p>
           <div class="btn-group">
-            <button id="btn-rematch" class="btn btn-primary hidden">🔄 เล่นอีกครั้ง</button>
-            <button id="btn-leave-result" class="btn btn-outline">ออกกลับหน้าแรก</button>
+            <button id="btn-resume" class="btn btn-primary">เล่นต่อ →</button>
+            <button id="btn-leave-pause" class="btn btn-outline">กลับหน้าแรก</button>
           </div>
         </div>
-      </div>
+      </section>
+      <section id="screen-result" class="overlay hidden" aria-label="ผลการเล่น">
+        <div class="card result-card">
+          <span class="badge">NICE RUN!</span><h2>จบการวิ่งแล้ว!</h2>
+          <p id="result-score" class="result-score">0</p><p class="score-caption">คะแนนรอบนี้</p>
+          <p id="result-message" class="subtitle"></p>
+          <div class="best-line">สถิติสูงสุด <b data-best>0</b> คะแนน</div>
+          <div class="btn-group">
+            <button id="btn-rematch" class="btn btn-primary">เล่นอีกครั้ง ↻</button>
+            <button id="btn-leave-result" class="btn btn-outline">กลับหน้าแรก</button>
+          </div>
+        </div>
+      </section>
     </div>
-
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

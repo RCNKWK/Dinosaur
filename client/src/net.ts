@@ -14,8 +14,16 @@ export class NetClient {
   onPing: (ms: number) => void = () => {};
   onStatus: (connected: boolean) => void = () => {};
 
+  isConnected(): boolean {
+    return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+  }
+
   connect(): void {
     this.intentionalClose = false;
+    if (location.protocol === 'file:' || !location.host) {
+      this.onStatus(false);
+      return;
+    }
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const url = `${proto}//${location.host}/ws`;
 

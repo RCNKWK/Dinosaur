@@ -106,7 +106,8 @@ export function stepGame(
       halfD: spec.halfD,
       height: spec.height,
     });
-    const minGap = 9.5 + (nextSpeed - BASE_SPEED) * 0.45;
+    // Reserve a full jump plus reaction time, even at maximum speed.
+    const minGap = nextSpeed * (2 * JUMP_VELOCITY / -GRAVITY + 0.25);
     const maxGap = minGap + 7.5;
     nextSpawnIn = minGap + randomFloat() * (maxGap - minGap);
   }
