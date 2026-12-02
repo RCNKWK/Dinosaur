@@ -177,7 +177,11 @@ export class DinoGameApp {
     };
 
     this.net.onStatus = (connected) => {
-      if (!connected && !this.net.loadResume()) {
+      if (connected) {
+        if (!this.screenLoading.classList.contains('hidden') && !this.net.loadResume()) {
+          this.showScreen('menu');
+        }
+      } else if (!this.net.loadResume()) {
         this.showScreen('loading');
       }
     };

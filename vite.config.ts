@@ -18,7 +18,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/ws': {
-        target: 'ws://localhost:2567',
+        target: 'ws://127.0.0.1:2567',
         ws: true,
       },
     },

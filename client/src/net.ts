@@ -56,7 +56,7 @@ export class NetClient {
       this.ws = null;
       this.onStatus(false);
 
-      if (!this.intentionalClose && this.loadResume()) {
+      if (!this.intentionalClose) {
         const delay = this.backoffMs;
         this.backoffMs = Math.min(4000, this.backoffMs * 2);
         this.reconnectTimer = setTimeout(() => this.connect(), delay);
